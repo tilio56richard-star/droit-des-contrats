@@ -56,6 +56,8 @@ textarea{width:100%;min-height:72px;resize:vertical}
 .btn:disabled{opacity:.5;cursor:default}
 .chip{font:inherit;font-size:.85rem;background:none;border:1px solid var(--line);border-radius:999px;padding:4px 12px;cursor:pointer;color:var(--muted)}
 .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.deck[aria-pressed="false"]{text-decoration:line-through;opacity:.7}
+.mrow.off{opacity:.45}
 .sync{font-size:.8rem;color:var(--muted)}
 .forecast{display:flex;gap:6px;align-items:flex-end;height:70px;padding-top:4px}
 .fc{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
@@ -288,6 +290,12 @@ li{margin-bottom:5px}
         </div>
       </div>
       <div class="box">
+        <div class="row" style="justify-content:space-between;margin-bottom:6px"><h3 style="margin:0">Thèmes de ton paquet</h3><span class="label" id="deckCount"></span></div>
+        <p class="sub" style="margin:0 0 10px">Décoche les thèmes que tu ne veux pas réviser (hors programme de ton examen, déjà maîtrisés…). Leurs cartes ne sont plus proposées dans la session du jour ; ta progression sur ces cartes est gardée et reprend si tu les recoches.</p>
+        <div class="row" id="deckChips"></div>
+        <div class="row" style="margin-top:10px"><button class="btn" type="button" id="deckAll">Tout cocher</button><button class="btn" type="button" id="deckNone">Tout décocher</button></div>
+      </div>
+      <div class="box">
         <div class="row" style="justify-content:space-between"><h3 style="margin:0">Révisions prévues</h3><span class="label">7 prochains jours</span></div>
         <div class="forecast" id="forecast" aria-label="Nombre de cartes à revoir par jour"></div>
       </div>
@@ -514,7 +522,7 @@ function checkBadges(){
   if(got.length){persist();got.forEach(function(b,i){setTimeout(function(){toast("Badge débloqué : "+b.name,b.ico)},400+i*700)})}
   return got;
 }
-function readiness(){var a=0;CARDS.forEach(function(c){if(acquired(c.id))a++});return CARDS.length?a/CARDS.length:0}
+function readiness(){var D=deckCards(),a=0;D.forEach(function(c){if(acquired(c.id))a++});return D.length?a/D.length:0}
 
 /* toasts, pop, confettis */
 function toast(msg,ico){
@@ -659,8 +667,12 @@ function ivlLabel(g,prev,t){
 }
 
 /* ---------- counts ---------- */
-function dueIds(t){return CARDS.filter(function(c){var s=S.c[c.id];return s&&s.due<=t}).map(function(c){return c.id})}
-function unseenIds(){return CARDS.filter(function(c){return !S.c[c.id]}).map(function(c){return c.id})}
+/* thèmes exclus du paquet : la progression est gardée, les cartes ne sont simplement plus proposées */
+function excl(){if(!S.x||typeof S.x!=="object")S.x={};return S.x}
+function inDeck(c){return !excl()[c.t]}
+function deckCards(){return CARDS.filter(inDeck)}
+function dueIds(t){return CARDS.filter(function(c){var s=S.c[c.id];return inDeck(c)&&s&&s.due<=t}).map(function(c){return c.id})}
+function unseenIds(){return CARDS.filter(function(c){return inDeck(c)&&!S.c[c.id]}).map(function(c){return c.id})}
 function newQuota(t){
   var remaining=unseenIds().length;if(!remaining)return 0;
   var ex=nextExam(t);var target=ex?ex.day-5:t+7;
@@ -670,7 +682,7 @@ function newQuota(t){
   var extra=(S.ex.d===t)?S.ex.n:0;
   return Math.max(0,Math.min(remaining,base+extra-done));
 }
-function learnedCount(){var n=0;for(var id in S.c){if(cardById[id]&&(S.c[id].n>0||S.c[id].lap>0||S.c[id].last!==undefined))n++}return n}
+function learnedCount(){var n=0;for(var id in S.c){if(cardById[id]&&inDeck(cardById[id])&&(S.c[id].n>0||S.c[id].lap>0||S.c[id].last!==undefined))n++}return n}
 
 /* ---------- header ---------- */
 function renderExams(){
@@ -711,8 +723,9 @@ function renderMastery(){
   var host=$("mastery");host.textContent="";
   THEMES.forEach(function(t){
     var m=themeMastery(t.id);if(!m.n)return;
-    var row=el("div","mrow");
-    var b=el("button","",t.id+" · "+t.name);b.type="button";b.title="S'entraîner sur ce thème";
+    var off=!!excl()[t.id];
+    var row=el("div","mrow"+(off?" off":""));
+    var b=el("button","",t.id+" · "+t.name+(off?" (exclu)":""));b.type="button";b.title="S'entraîner sur ce thème";
     b.addEventListener("click",function(){startFree(t.id)});row.appendChild(b);
     var bar=el("div","bar");var i=el("i");i.style.width=Math.round(m.pct*100)+"%";bar.appendChild(i);row.appendChild(bar);
     row.appendChild(el("span","n",m.a+"/"+m.n));host.appendChild(row);
@@ -731,6 +744,18 @@ function renderHeat(){
   [[streak(t)+" j","Série en cours"],[g.best+" j","Record"],[week,"Cartes en 7 jours"],[g.reviews,"Cartes au total"],[(g.xpd[t]||0)+" XP","Gagnés aujourd'hui"],[g.jk+" / 2","Jokers"]].forEach(function(p){
     var d=el("div","kpi");d.appendChild(el("b","",String(p[0])));d.appendChild(el("span","label",p[1]));k.appendChild(d);
   });
+}
+function renderDeck(){
+  var host=$("deckChips");host.textContent="";var x=excl();
+  THEMES.forEach(function(t){
+    var n=CARDS.filter(function(c){return c.t===t.id}).length;if(!n)return;
+    var on=!x[t.id];
+    var b=el("button","chip deck",(on?"✓ ":"")+t.id+" · "+t.name+" ("+n+")");b.type="button";b.setAttribute("aria-pressed",String(on));
+    b.title=on?"Retirer ce thème du paquet":"Remettre ce thème dans le paquet";
+    b.addEventListener("click",function(){if(x[t.id])delete x[t.id];else x[t.id]=1;persist();renderDash()});
+    host.appendChild(b);
+  });
+  $("deckCount").textContent=deckCards().length+" / "+CARDS.length+" cartes";
 }
 function renderChestRow(){
   var g=G();$("chestRow").hidden=!(g.chests.length||g.boost>0);
@@ -761,13 +786,16 @@ function renderBadges(){
 }
 function renderDash(){
   checkDay();checkBadges();
-  renderPlayer();renderChestRow();renderMastery();renderHeat();renderColl();renderBadges();
+  renderDeck();renderPlayer();renderChestRow();renderMastery();renderHeat();renderColl();renderBadges();
   var t=today();var due=dueIds(t).length;var nq=newQuota(t);
   $("sDue").textContent=due;$("sNew").textContent=nq;
-  $("sLearn").textContent=learnedCount()+" / "+CARDS.length;
+  $("sLearn").textContent=learnedCount()+" / "+deckCards().length;
   var total=due+nq;
   var hint=$("sessionHint");
-  if(!total){
+  if(!deckCards().length){
+    hint.textContent="Ton paquet est vide : coche au moins un thème ci-dessous.";
+    $("start").disabled=true;
+  }else if(!total){
     hint.textContent=unseenIds().length?"Rien d'autre à faire aujourd'hui. Reviens demain, ou fais un cas pratique.":"Tout est à jour. Reviens demain, ou entraîne-toi sur un cas pratique.";
     $("start").disabled=true;
   }else{
@@ -776,7 +804,7 @@ function renderDash(){
   }
   $("moreNew").disabled=!unseenIds().length;
   var fc=$("forecast");fc.textContent="";
-  var counts=[];for(var i=0;i<7;i++){var d=t+i;counts.push(CARDS.filter(function(c){var s=S.c[c.id];return s&&(i===0?s.due<=d:s.due===d)}).length)}
+  var counts=[];for(var i=0;i<7;i++){var d=t+i;counts.push(CARDS.filter(function(c){var s=S.c[c.id];return inDeck(c)&&s&&(i===0?s.due<=d:s.due===d)}).length)}
   var max=Math.max(1,Math.max.apply(null,counts));
   counts.forEach(function(n,i){
     var col=el("div","fc");
@@ -939,7 +967,7 @@ function finish(){
   var lb=el("div","bar xpbar");var li=el("i");li.style.width=Math.round(lv.pct*100)+"%";lb.appendChild(li);f.appendChild(lb);
   f.appendChild(el("p","sync",lv.hi?(lv.hi-g.xp)+" XP avant le niveau "+(lv.n+1):"Niveau maximal"));
   if(mode==="srs"){
-    var tomorrow=CARDS.filter(function(c){var s=S.c[c.id];return s&&s.due===t+1}).length;
+    var tomorrow=CARDS.filter(function(c){var s=S.c[c.id];return inDeck(c)&&s&&s.due===t+1}).length;
     var left=dueIds(t).length+newQuota(t);
     f.appendChild(el("p","sub",(left?"Encore "+left+" carte"+(left>1?"s":"")+" prévue"+(left>1?"s":"")+" aujourd'hui. ":"")+"Demain : "+tomorrow+" carte"+(tomorrow>1?"s":"")+" à revoir."));
   }else{
@@ -1164,6 +1192,8 @@ THEMES.forEach(function(t){var op=el("option","",t.id+" · "+t.name);op.value=t.
 if(typeof CONTENT_VERSION==="string")$("contentVersion").textContent="Contenu mis à jour le "+CONTENT_VERSION+" · "+CARDS.length+" cartes";
 G();applyJokers();
 $("openChests").addEventListener("click",function(){openChests()});
+$("deckAll").addEventListener("click",function(){S.x={};persist();renderDash()});
+$("deckNone").addEventListener("click",function(){var x={};THEMES.forEach(function(t){x[t.id]=1});S.x=x;persist();renderDash()});
 renderExams();renderDash();renderFicheChips();renderFiche();renderCas();renderArticles();
 $("method").innerHTML=METHOD_HTML;
 var t0=lsGet("dc_cm3_tab");showTab(["today","fiches","articles","cas","method"].indexOf(t0)>=0?t0:"today");
@@ -1180,6 +1210,7 @@ function mergeState(o){
   }
   if(o.nd&&o.nd.d>S.nd.d)S.nd=o.nd;
   if(o.ar){var arr=arOf();for(var x in o.ar){if((o.ar[x]||0)>(arr[x]===undefined?-1:arr[x]))arr[x]=o.ar[x]}}
+  if(o.x&&typeof o.x==="object"&&!Object.keys(excl()).length)S.x=o.x;
   if(o.g&&typeof o.g==="object"){
     var g=G(),h=o.g;
     ["xp","jk","best","comboMax","rescued","reviews","written"].forEach(function(k){if(typeof h[k]==="number"&&h[k]>g[k])g[k]=h[k]});
