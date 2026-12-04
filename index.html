@@ -226,6 +226,27 @@ li{margin-bottom:5px}
 .casdone[aria-pressed="true"]{color:var(--ok);border-color:var(--ok)}
 @media (max-width:560px){.player{grid-template-columns:1fr 1fr}.lvlwrap{grid-column:1/-1}.regul{grid-template-columns:1fr}.mrow{grid-template-columns:minmax(0,1fr) 80px 40px}}
 @media (max-width:460px){.rates{grid-template-columns:repeat(2,1fr)}.stat b{font-size:1.3rem}nav button{padding:10px 7px;font-size:.88rem}}
+/* Questions longues */
+.partiel{border-left:4px solid var(--accent)}
+.partiel .row .btn{white-space:normal;text-align:left}
+.ql-alert{border-left:4px solid var(--accent)}
+.qlmethod .body>.method,.qlmethod .body>.box{margin-top:12px}
+.qlbar{margin-top:10px}.qlbar i{display:block;height:100%;background:var(--ok);border-radius:3px}
+.qlstate{font-weight:500;font-size:.85rem;color:var(--muted)}.qlstate.full{color:var(--ok)}.qlstate.plan{color:var(--info)}
+.qlsteps{background:var(--sunk);border-radius:8px;padding:12px 14px;margin-bottom:12px}
+.qlsteps .sub{margin:0 0 8px}
+.qlsteps textarea{min-height:170px;font-family:var(--font-mono);font-size:.86rem;line-height:1.5}
+.qldone{font-size:.85rem}.qldone[aria-pressed="true"]{background:none;color:var(--ok);border-color:var(--ok)}
+.qlpb{border-left:3px solid var(--accent);padding:4px 0 4px 12px;margin:4px 0 12px}
+.qlpb p{margin:4px 0 0;font-family:var(--font-display);font-size:1.02rem;line-height:1.5}
+.qlpart h3{font-family:var(--font-display);font-size:1.06rem;margin:18px 0 4px}
+.qlchap{font-style:italic;color:var(--muted);margin:0 0 10px}
+.qlsub{margin:0 0 12px 12px}.qlsub h4{font-size:.95rem;margin:0 0 3px}.qlsub p{margin:0}
+.qltrans{font-style:italic;color:var(--muted);font-size:.9rem;margin:4px 0 0 12px}
+.qlintro p{font-family:var(--font-display);font-size:1rem;line-height:1.7}
+.qlcrit{display:flex;gap:8px;align-items:flex-start;margin:7px 0;cursor:pointer}.qlcrit input{margin-top:5px;flex:none}
+.qlscore{font-weight:600;margin:12px 0 0}
+@media (max-width:560px){nav{flex-wrap:wrap;overflow-x:visible}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -245,6 +266,7 @@ li{margin-bottom:5px}
     <button role="tab" aria-selected="false" data-tab="fiches">Fiches</button>
     <button role="tab" aria-selected="false" data-tab="articles">Articles</button>
     <button role="tab" aria-selected="false" data-tab="cas">Cas pratiques</button>
+    <button role="tab" aria-selected="false" data-tab="ql">Questions longues</button>
     <button role="tab" aria-selected="false" data-tab="method">Méthode</button>
   </nav>
 
@@ -289,6 +311,7 @@ li{margin-bottom:5px}
           <button class="btn" id="moreNew">+10 nouvelles cartes</button>
         </div>
       </div>
+      <div class="box partiel" id="partielBox" hidden></div>
       <div class="box">
         <div class="row" style="justify-content:space-between;margin-bottom:6px"><h3 style="margin:0">Thèmes de ton paquet</h3><span class="label" id="deckCount"></span></div>
         <p class="sub" style="margin:0 0 10px">Décoche les thèmes que tu ne veux pas réviser (hors programme de ton examen, déjà maîtrisés…). Leurs cartes ne sont plus proposées dans la session du jour ; ta progression sur ces cartes est gardée et reprend si tu les recoches.</p>
@@ -383,6 +406,7 @@ li{margin-bottom:5px}
   </section>
 
   <section class="panel" id="cas" hidden></section>
+  <section class="panel" id="ql" hidden></section>
   <section class="panel" id="method" hidden></section>
 </div>
 <div class="toasts" id="toasts" aria-live="polite"></div>
@@ -405,7 +429,7 @@ function today(){return dayOf(new Date())}
 var EXAMS=[
   {name:"Interrogation de cours",sub:"Questions de cours · 15 min",day:dayFromISO("2026-11-07"),label:"7 nov."},
   {name:"Galop d'essai",sub:"Cas pratique · 45 min",day:dayFromISO("2026-11-13"),label:"13 nov."},
-  {name:"Partiel",sub:"Cas pratique et questions de cours · 2 h",day:dayFromISO("2026-12-11"),label:"11 déc."}
+  {name:"Partiel",sub:"1 cas pratique + 1 question longue · 2 h",day:dayFromISO("2026-12-11"),label:"11 déc."}
 ];
 function nextExam(t){for(var i=0;i<EXAMS.length;i++){if(EXAMS[i].day>t)return EXAMS[i]}return null}
 
@@ -454,7 +478,7 @@ var LEVELS=[[0,"Justiciable"],[150,"Étudiant en droit"],[450,"Stagiaire"],[1000
 function G(){
   if(!S.g||typeof S.g!=="object")S.g={};
   var g=S.g;
-  ["days","fz","hist","xpd","cas","badges","coll"].forEach(function(k){if(!g[k]||typeof g[k]!=="object"||Array.isArray(g[k]))g[k]={}});
+  ["days","fz","hist","xpd","cas","badges","coll","qp","ql","qg"].forEach(function(k){if(!g[k]||typeof g[k]!=="object"||Array.isArray(g[k]))g[k]={}});
   ["xp","jk","best","comboMax","rescued","reviews","written","boost","pity","opened"].forEach(function(k){if(typeof g[k]!=="number")g[k]=0});
   if(!Array.isArray(g.chests))g.chests=[];
   return g;
@@ -512,6 +536,7 @@ var BADGES=[
   {id:"half",ico:"🎯",name:"Mi-parcours",desc:"Acquiers la moitié du cours",test:function(){return readiness()>=.5}},
   {id:"art",ico:"📜",name:"Par cœur",desc:"Récite tous les articles de priorité 1 à 90 % ou plus",test:function(){var ar=S.ar||{};return ARTICLES.filter(function(a){return a.p===1}).every(function(a){return (ar[a.n]||0)>=90})}},
   {id:"cas3",ico:"🖋️",name:"Plume",desc:"Rédige 3 cas pratiques avant de lire le corrigé",test:function(g){return Object.keys(g.cas).length>=3}},
+  {id:"ql3",ico:"📝",name:"Dissertant",desc:"Rédige 3 questions longues en 1 h avant de lire le corrigé",test:function(g){return Object.keys(g.ql||{}).length>=3}},
   {id:"coll10",ico:"⚖️",name:"Collectionneur",desc:"Débloque 10 grands arrêts",test:function(g){return Object.keys(g.coll).length>=10}},
   {id:"legend",ico:"👑",name:"Légendaire",desc:"Trouve un arrêt légendaire",test:function(g){return COLLECTION.some(function(c){return c.rar===4&&g.coll[c.id]})}},
   {id:"r500",ico:"💯",name:"500 révisions",desc:"Réponds à 500 cartes au total",test:function(g){return g.reviews>=500}}
@@ -786,7 +811,7 @@ function renderBadges(){
 }
 function renderDash(){
   checkDay();checkBadges();
-  renderDeck();renderPlayer();renderChestRow();renderMastery();renderHeat();renderColl();renderBadges();
+  renderPartiel();renderDeck();renderPlayer();renderChestRow();renderMastery();renderHeat();renderColl();renderBadges();
   var t=today();var due=dueIds(t).length;var nq=newQuota(t);
   $("sDue").textContent=due;$("sNew").textContent=nq;
   $("sLearn").textContent=learnedCount()+" / "+deckCards().length;
@@ -1006,6 +1031,7 @@ resetBtn.addEventListener("click",function(){
 });
 document.addEventListener("keydown",function(e){
   if($("study").hidden)return;
+  if(e.target&&e.target.closest&&(e.target.closest("#ql")||e.target.closest("#cas")))return;
   var inTa=e.target&&e.target.tagName==="TEXTAREA";
   if(e.key==="Escape"){Q=[];backToDash();return}
   if(!revealed){
@@ -1050,32 +1076,32 @@ function renderFiche(){
 }
 
 /* ---------- cas pratiques ---------- */
-var timer={left:45*60,id:null};
+var CAS_MIN=60;var timer={left:CAS_MIN*60,id:null};
 function fmt(s){var m=Math.floor(s/60),r=s%60;return (m<10?"0":"")+m+":"+(r<10?"0":"")+r}
 function renderCas(){
   var host=$("cas");host.textContent="";
   var intro=el("div");intro.appendChild(el("h2","","Cas pratiques"));
-  intro.appendChild(el("p","sub","Le galop d'essai est un cas pratique de 45 minutes. Rédige chaque cas sur papier, chronomètre lancé, avant d'ouvrir le corrigé."));
+  intro.appendChild(el("p","sub","Au partiel, le cas pratique partage les 2 h avec une question longue : si le barème est équilibré, compte environ 1 h. Rédige chaque cas sur papier, chronomètre lancé, avant d'ouvrir le corrigé. Les cas « Niveau L3 · type partiel » sont les plus proches de l'examen."));
   host.appendChild(intro);
   var m=el("div","box");m.innerHTML='<h3>La méthode du cours</h3><ol><li><b>Faits pertinents</b>, qualifiés juridiquement, sans recopier l’énoncé.</li><li><b>Question juridique</b>, avec ses sous-hypothèses.</li><li><b>Règle de droit</b> précise et son fondement (article, jurisprudence).</li><li><b>Application aux faits</b>, argumentée : le cheminement compte plus que la solution.</li><li><b>Conclusion</b> qui répond à la question posée.</li></ol><p class="sub" style="margin-top:8px">Écueils : contresens sur les faits, affirmation sans argument, recopiage de décisions du code, absence de conclusion.</p>';
   host.appendChild(m);
   var tb=el("div","box");var trow=el("div","row");trow.style.justifyContent="space-between";
-  var tl=el("div");tl.appendChild(el("h3","","Chronomètre"));tl.appendChild(el("span","sync","Durée du galop d'essai"));trow.appendChild(tl);
+  var tl=el("div");tl.appendChild(el("h3","","Chronomètre"));tl.appendChild(el("span","sync","Temps conseillé au partiel si le barème est partagé"));trow.appendChild(tl);
   var tv=el("span","timer",fmt(timer.left));tv.id="tval";trow.appendChild(tv);tb.appendChild(trow);
   var tbtn=el("div","row");tbtn.style.marginTop="10px";
   var go=el("button","btn primary",timer.id?"Pause":"Démarrer");go.type="button";go.id="tgo";
   go.addEventListener("click",function(){
     if(timer.id){clearInterval(timer.id);timer.id=null;go.textContent="Reprendre";return}
-    if(timer.left<=0)timer.left=45*60;
+    if(timer.left<=0)timer.left=CAS_MIN*60;
     go.textContent="Pause";
     timer.id=setInterval(function(){timer.left--;var v=$("tval");if(v)v.textContent=fmt(Math.max(0,timer.left));
       if(timer.left<=0){clearInterval(timer.id);timer.id=null;if(v)v.textContent="Temps écoulé";var g=$("tgo");if(g)g.textContent="Recommencer"}},1000);
   });
-  var rs=el("button","btn","Remettre à 45:00");rs.type="button";
-  rs.addEventListener("click",function(){clearInterval(timer.id);timer.id=null;timer.left=45*60;$("tval").textContent=fmt(timer.left);$("tgo").textContent="Démarrer"});
+  var rs=el("button","btn","Remettre à "+CAS_MIN+":00");rs.type="button";
+  rs.addEventListener("click",function(){clearInterval(timer.id);timer.id=null;timer.left=CAS_MIN*60;$("tval").textContent=fmt(timer.left);$("tgo").textContent="Démarrer"});
   tbtn.appendChild(go);tbtn.appendChild(rs);tb.appendChild(tbtn);host.appendChild(tb);
   CAS.forEach(function(c){
-    var d=el("details");var s=el("summary","",c.titre);d.appendChild(s);
+    var d=el("details");d.id="cas-"+c.id;var s=el("summary","",c.titre);d.appendChild(s);
     var body=el("div","body");
     var meta=el("div","row");meta.style.marginBottom="10px";meta.appendChild(el("span","tag t-cas",c.src));meta.appendChild(el("span","sync",c.themes));body.appendChild(meta);
     var en=el("div","enonce");en.innerHTML=c.enonce;body.appendChild(en);
@@ -1089,13 +1115,198 @@ function renderCas(){
     var cb=el("div","body corrige");cb.innerHTML=c.corrige;cd.appendChild(cb);body.appendChild(cd);
     d.appendChild(body);host.appendChild(d);
   });
-  var qh=el("div");qh.style.marginTop="8px";qh.appendChild(el("h2","","Questions de cours"));
-  qh.appendChild(el("p","sub","Pour le partiel du 11 décembre. Écris le plan de mémoire en 10 minutes, puis compare."));host.appendChild(qh);
-  QDC.forEach(function(q){
-    var d=el("details");d.appendChild(el("summary","",q.q));
-    var body=el("div","body");var ol=el("ul");q.plan.forEach(function(p){ol.appendChild(el("li","",p))});
-    body.appendChild(el("div","label","Plan conseillé"));body.appendChild(ol);d.appendChild(body);host.appendChild(d);
+  var qn=el("p","sync","Les questions de cours sont dans l'onglet « Questions longues ».");host.appendChild(qn);
+}
+
+/* ---------- questions longues ---------- */
+var qtimer={left:60*60,total:60*60,id:null};
+var QLD_KEY="dc_cm3_qldraft";
+function qlDrafts(){var d=lsGet(QLD_KEY);return d&&typeof d==="object"?d:{}}
+function qlById(id){for(var i=0;i<QL.length;i++){if(QL[i].id===id)return QL[i]}return null}
+function qlNext(kind){
+  var g=G();var order=(typeof QL_ORDRE!=="undefined"?QL_ORDRE:QL.map(function(q){return q.id}));
+  for(var i=0;i<order.length;i++){var id=order[i];if(!qlById(id))continue;
+    if(kind==="full"&&!g.ql[id])return qlById(id);
+    if(kind==="plan"&&!g.ql[id]&&!g.qp[id])return qlById(id)}
+  return kind==="plan"?qlNext("full"):null;
+}
+function casNext(){
+  var g=G();var l3=CAS.filter(function(c){return /L3/.test(c.src)&&!g.cas[c.id]});
+  if(l3.length)return l3[0];
+  var any=CAS.filter(function(c){return !g.cas[c.id]});return any.length?any[0]:null;
+}
+function openDetails(id){
+  var d=$(id);if(!d)return;
+  var host=d.parentNode;host.querySelectorAll(":scope > details").forEach(function(x){if(x!==d)x.open=false});
+  d.open=true;setTimeout(function(){d.scrollIntoView({behavior:"smooth",block:"start"})},60);
+}
+function openQL(id){showTab("ql");openDetails("ql-"+id)}
+function openCas(id){showTab("cas");openDetails("cas-"+id)}
+function setQTimer(min){clearInterval(qtimer.id);qtimer.id=null;qtimer.total=min*60;qtimer.left=min*60;var v=$("qval");if(v)v.textContent=fmt(qtimer.left);var g=$("qgo");if(g)g.textContent="Démarrer"}
+
+function renderQL(){
+  var host=$("ql");if(!host)return;host.textContent="";
+  if(typeof QL==="undefined"||!QL.length){host.appendChild(el("p","sub","Les questions longues arrivent avec la prochaine mise à jour du contenu."));return}
+  var g=G();
+  var intro=el("div");intro.appendChild(el("h2","","Questions longues"));
+  intro.appendChild(el("p","sub","Au partiel, une seule question de cours, longue et de réflexion. Chaque sujet ci-dessous traverse plusieurs chapitres. Entraîne-toi comme le jour J : brouillon, problématique, plan, rédaction, puis seulement le corrigé."));
+  host.appendChild(intro);
+
+  var nFull=QL.filter(function(q){return g.ql[q.id]}).length,nPlan=QL.filter(function(q){return g.qp[q.id]||g.ql[q.id]}).length;
+  var prog=el("div","box qlprog");
+  var pr=el("div","row");pr.style.justifyContent="space-between";
+  var pl=el("div");pl.appendChild(el("h3","","Ta préparation"));
+  pl.appendChild(el("span","sync",nFull+" / "+QL.length+" sujets rédigés en entier · "+nPlan+" / "+QL.length+" sujets au moins en plan"));
+  pr.appendChild(pl);
+  var bar=el("div","bar qlbar");var bi=el("i");bi.style.width=Math.round((nFull*2+(nPlan-nFull))/(QL.length*2)*100)+"%";bar.appendChild(bi);
+  prog.appendChild(pr);prog.appendChild(bar);
+  var dice=el("div","row");dice.style.marginTop="12px";
+  var rb=el("button","btn primary","🎲 Tirer un sujet au hasard");rb.type="button";
+  rb.addEventListener("click",function(){
+    var gg=G();var pool=QL.filter(function(q){return !gg.ql[q.id]});if(!pool.length)pool=QL.slice();
+    var q=pool[Math.floor(Math.random()*pool.length)];
+    setQTimer(60);openDetails("ql-"+q.id);
+    toast("Sujet tiré : « "+q.q+" ». 5 min d'analyse, puis lance le chrono.","🎲");
   });
+  dice.appendChild(rb);dice.appendChild(el("span","sync","Comme le jour J : tu ne choisis pas ton sujet."));
+  prog.appendChild(dice);host.appendChild(prog);
+
+  var md=el("details","qlmethod");if(!nPlan)md.open=true;
+  md.appendChild(el("summary","","La méthode de la question longue (à lire avant ton premier sujet)"));
+  var mb=el("div","body");mb.innerHTML=QL_METHOD_HTML;md.appendChild(mb);host.appendChild(md);
+
+  var tb=el("div","box");var trow=el("div","row");trow.style.justifyContent="space-between";
+  var tl=el("div");tl.appendChild(el("h3","","Chronomètre"));tl.appendChild(el("span","sync","15 min pour un plan seul · 60 min pour un sujet complet"));trow.appendChild(tl);
+  var tv=el("span","timer",fmt(qtimer.left));tv.id="qval";trow.appendChild(tv);tb.appendChild(trow);
+  var tbtn=el("div","row");tbtn.style.marginTop="10px";
+  var go=el("button","btn primary",qtimer.id?"Pause":"Démarrer");go.type="button";go.id="qgo";
+  go.addEventListener("click",function(){
+    if(qtimer.id){clearInterval(qtimer.id);qtimer.id=null;go.textContent="Reprendre";return}
+    if(qtimer.left<=0)qtimer.left=qtimer.total;
+    go.textContent="Pause";
+    qtimer.id=setInterval(function(){qtimer.left--;var v=$("qval");if(v)v.textContent=fmt(Math.max(0,qtimer.left));
+      if(qtimer.left<=0){clearInterval(qtimer.id);qtimer.id=null;if(v)v.textContent="Temps écoulé";var gb=$("qgo");if(gb)gb.textContent="Recommencer";toast("Temps écoulé : pose le stylo, puis ouvre le corrigé.","⏱️")}},1000);
+  });
+  var b15=el("button","btn","15 min");b15.type="button";b15.addEventListener("click",function(){setQTimer(15)});
+  var b60=el("button","btn","60 min");b60.type="button";b60.addEventListener("click",function(){setQTimer(60)});
+  tbtn.appendChild(go);tbtn.appendChild(b15);tbtn.appendChild(b60);tb.appendChild(tbtn);host.appendChild(tb);
+
+  var drafts=qlDrafts();
+  QL.forEach(function(q){
+    var d=el("details","qlitem");d.id="ql-"+q.id;
+    var sm=el("summary","");sm.appendChild(document.createTextNode(q.q));
+    var st=el("span","qlstate");sm.appendChild(st);d.appendChild(sm);
+    function paintState(){var gg=G();st.textContent=gg.ql[q.id]?" ✓ rédigé":(gg.qp[q.id]?" · plan fait":"");st.className="qlstate"+(gg.ql[q.id]?" full":(gg.qp[q.id]?" plan":""))}
+    paintState();
+    var body=el("div","body");
+    var meta=el("div","row");meta.style.marginBottom="10px";
+    meta.appendChild(el("span","tag t-cas",q.forme));
+    meta.appendChild(el("span","sync","Thèmes "+q.th.map(function(t){return t+" · "+(themeById[t]?themeById[t].name:"")}).join(" / ")));
+    body.appendChild(meta);
+    body.appendChild(el("div","enonce","« "+q.q+" »"));
+
+    var step=el("div","qlsteps");
+    step.appendChild(el("p","sub","Au brouillon : définis chaque terme, liste ce qui touche au sujet dans tout le cours, cherche la tension. Puis écris ta problématique et ton plan (I, A, B ; II, A, B), ici ou sur papier."));
+    var ta=el("textarea");ta.placeholder="Ma problématique :\n\nI. \n  A. \n  B. \nII. \n  A. \n  B. ";ta.setAttribute("aria-label","Ta problématique et ton plan pour : "+q.q);ta.value=drafts[q.id]||"";ta.rows=8;
+    var saveT=null;ta.addEventListener("input",function(){clearTimeout(saveT);saveT=setTimeout(function(){var dd=qlDrafts();dd[q.id]=ta.value;lsSet(QLD_KEY,dd)},400)});
+    step.appendChild(ta);
+    step.appendChild(el("p","sync","Ton brouillon est enregistré dans ce navigateur."));
+    var br=el("div","row");br.style.marginTop="6px";
+    var bp=el("button","chip qldone");bp.type="button";
+    var bf=el("button","chip qldone");bf.type="button";
+    function paintBtns(){var gg=G();
+      var p=!!(gg.qp[q.id]||gg.ql[q.id]);bp.setAttribute("aria-pressed",String(p));bp.textContent=p?"✓ Plan fait":"J'ai fait mon plan (+20 XP)";
+      var f=!!gg.ql[q.id];bf.setAttribute("aria-pressed",String(f));bf.textContent=f?"✓ Sujet rédigé":"J'ai rédigé le sujet en 1 h (+60 XP et un coffre)"}
+    paintBtns();
+    bp.addEventListener("click",function(){var gg=G();if(gg.qp[q.id]||gg.ql[q.id])return;gg.qp[q.id]=today();addXP(20);persist();paintBtns();paintState();
+      toast("+20 XP · plan de « "+q.q+" ». Ouvre le corrigé et compare ta problématique.","🧭");checkBadges();renderDash();refreshQLProg()});
+    bf.addEventListener("click",function(){var gg=G();if(gg.ql[q.id])return;gg.ql[q.id]=today();if(!gg.qp[q.id])gg.qp[q.id]=today();addXP(60);gg.chests.push("s");persist();paintBtns();paintState();
+      confetti(120);toast("+60 XP et un coffre 📦 · sujet rédigé. Corrige-toi avec la grille, honnêtement.","📝");checkBadges();renderDash();refreshQLProg()});
+    br.appendChild(bp);br.appendChild(bf);step.appendChild(br);
+    body.appendChild(step);
+
+    var ha=el("details");ha.appendChild(el("summary","","Coup de pouce : pistes d'analyse"));
+    var hb=el("div","body");var hul=el("ul");q.analyse.forEach(function(x){var li=el("li");li.innerHTML=x;hul.appendChild(li)});hb.appendChild(hul);ha.appendChild(hb);body.appendChild(ha);
+
+    var ca=el("details");ca.appendChild(el("summary","","Corrigé : problématique et plan détaillé"));
+    var cb=el("div","body qlcorr");
+    var pbx=el("div","qlpb");pbx.appendChild(el("span","label","Problématique"));pbx.appendChild(el("p","",q.pb));cb.appendChild(pbx);
+    q.plan.forEach(function(p){
+      var part=el("div","qlpart");part.appendChild(el("h3","",p.t));part.appendChild(el("p","qlchap",p.chap));
+      [p.a,p.b].forEach(function(sp){var sub=el("div","qlsub");sub.appendChild(el("h4","",sp.t));var c=el("p");c.innerHTML=sp.c;sub.appendChild(c);part.appendChild(sub)});
+      if(p.trans)part.appendChild(el("p","qltrans","Transition : "+p.trans));
+      cb.appendChild(part);
+    });
+    ca.appendChild(cb);body.appendChild(ca);
+
+    var ia=el("details");ia.appendChild(el("summary","","Introduction rédigée (modèle)"));
+    var ib=el("div","body qlintro");ib.innerHTML=q.intro;ia.appendChild(ib);body.appendChild(ia);
+
+    var pa=el("details");pa.appendChild(el("summary","","Ce qui fera la différence"));
+    var pb=el("div","body");var pul=el("ul");q.plus.forEach(function(x){pul.appendChild(el("li","",x))});pb.appendChild(pul);
+    pb.appendChild(el("p","sync","Le même travail répond aussi à : "+q.voisins));pa.appendChild(pb);body.appendChild(pa);
+
+    var ga=el("details");ga.appendChild(el("summary","","Grille d'auto-évaluation"));
+    var gb2=el("div","body");
+    gb2.appendChild(el("p","sub","Coche ce que ta copie contient vraiment. La grille ne donne aucun XP : elle sert seulement à voir ce qu'il te manque."));
+    var boxes=[];var res=el("p","qlscore");
+    QL_GRILLE.forEach(function(c,i){var lab=el("label","qlcrit");var cbx=el("input");cbx.type="checkbox";cbx.addEventListener("change",function(){score()});boxes.push(cbx);lab.appendChild(cbx);lab.appendChild(document.createTextNode(" "+c));gb2.appendChild(lab)});
+    function score(){var n=boxes.filter(function(b){return b.checked}).length;var gg=G();
+      if(n>(gg.qg[q.id]||0)){gg.qg[q.id]=n;persist()}
+      res.textContent=n+" / "+QL_GRILLE.length+" · meilleur score sur ce sujet : "+(gg.qg[q.id]||0)+" / "+QL_GRILLE.length+(n<QL_GRILLE.length?" · retravaille d'abord ce qui n'est pas coché.":" · prêt pour le partiel sur ce sujet.")}
+    res.textContent=(g.qg[q.id]?"Meilleur score sur ce sujet : "+g.qg[q.id]+" / "+QL_GRILLE.length:"Coche les critères après avoir comparé ta copie au corrigé.");
+    gb2.appendChild(res);ga.appendChild(gb2);body.appendChild(ga);
+
+    d.appendChild(body);host.appendChild(d);
+  });
+
+  if(typeof QDC!=="undefined"&&QDC.length){
+    var qh=el("div");qh.style.marginTop="8px";qh.appendChild(el("h2","","Plans express (10 min)"));
+    qh.appendChild(el("p","sub","Des questions plus étroites, centrées sur un chapitre. Elles servent de briques pour les sujets longs : écris le plan de mémoire en 10 minutes, puis compare."));host.appendChild(qh);
+    QDC.forEach(function(q){
+      var dq=el("details");dq.appendChild(el("summary","",q.q));
+      var bq=el("div","body");var ol=el("ul");q.plan.forEach(function(p){ol.appendChild(el("li","",p))});
+      bq.appendChild(el("div","label","Plan conseillé"));bq.appendChild(ol);dq.appendChild(bq);host.appendChild(dq);
+    });
+  }
+}
+function refreshQLProg(){
+  var g=G();var box=document.querySelector("#ql .qlprog");if(!box)return;
+  var nFull=QL.filter(function(q){return g.ql[q.id]}).length,nPlan=QL.filter(function(q){return g.qp[q.id]||g.ql[q.id]}).length;
+  var s=box.querySelector(".sync");if(s)s.textContent=nFull+" / "+QL.length+" sujets rédigés en entier · "+nPlan+" / "+QL.length+" sujets au moins en plan";
+  var i=box.querySelector(".qlbar i");if(i)i.style.width=Math.round((nFull*2+(nPlan-nFull))/(QL.length*2)*100)+"%";
+}
+
+/* ---------- encart du partiel (page Aujourd'hui) ---------- */
+function renderPartiel(){
+  var b=$("partielBox");if(!b)return;
+  var ex=EXAMS[EXAMS.length-1];var t=today();var dl=ex.day-t;
+  if(typeof PLAN_PARTIEL==="undefined"||typeof QL==="undefined"||dl<0||dl>10){b.hidden=true;return}
+  var item=null;PLAN_PARTIEL.forEach(function(p){if(dayFromISO(p.d)===t)item=p});
+  b.hidden=false;b.textContent="";
+  var head=el("div","row");head.style.justifyContent="space-between";head.style.marginBottom="6px";
+  head.appendChild(el("h3","",dl===0?"Partiel aujourd'hui":"Partiel dans "+dl+" jour"+(dl>1?"s":"")));
+  head.appendChild(el("span","label","1 cas pratique + 1 question longue"));
+  b.appendChild(head);
+  b.appendChild(el("p","sub",item?"Aujourd'hui : "+item.txt:"Fais ta session du jour, puis un exercice d'examen : un cas pratique ou une question longue."));
+  var row=el("div","row");var g=G();
+  function btn(label,fn,primary){var x=el("button","btn"+(primary?" primary":""),label);x.type="button";x.addEventListener("click",fn);row.appendChild(x)}
+  var type=item?item.type:"";
+  if(type==="qlplan"||type==="qlfull"||type==="blanc"||!type){
+    var q=qlNext(type==="qlplan"?"plan":"full");
+    if(q)btn((type==="qlplan"?"Plan : « ":"Sujet : « ")+q.q+" »",function(){setQTimer(type==="qlplan"?15:60);openQL(q.id)},true);
+    else btn("Tirer un sujet au hasard",function(){showTab("ql");var r=document.querySelector("#ql .qlprog .btn.primary");if(r)r.click()},true);
+  }
+  if(type==="cas"||type==="blanc"||!type){
+    var c=casNext();
+    if(c)btn("Cas : « "+c.titre+" »",function(){openCas(c.id)},type==="cas");
+  }
+  if(type==="cas"){var q2=qlNext("plan");if(q2)btn("Puis le plan : « "+q2.q+" »",function(){setQTimer(15);openQL(q2.id)})}
+  if(type==="veille"||type==="jour")btn("Revoir les plans des sujets longs",function(){showTab("ql")},true);
+  if(row.childNodes.length)b.appendChild(row);
+  var nFull=QL.filter(function(q){return g.ql[q.id]}).length;
+  var nCas=CAS.filter(function(c){return /L3/.test(c.src)&&g.cas[c.id]}).length,nL3=CAS.filter(function(c){return /L3/.test(c.src)}).length;
+  b.appendChild(el("p","sync",nFull+" / "+QL.length+" sujets longs rédigés · "+nCas+" / "+nL3+" cas L3 rédigés · la question longue rapporte 60 XP et un coffre"));
 }
 
 /* ---------- articles ---------- */
@@ -1181,7 +1392,7 @@ document.querySelectorAll("[data-aprio]").forEach(function(b){b.addEventListener
 var tabs=document.querySelectorAll("nav button");
 function showTab(name){
   tabs.forEach(function(b){b.setAttribute("aria-selected",String(b.dataset.tab===name))});
-  ["today","fiches","articles","cas","method"].forEach(function(n){$(n).hidden=(n!==name)});
+  ["today","fiches","articles","cas","ql","method"].forEach(function(n){$(n).hidden=(n!==name)});
   lsSet("dc_cm3_tab",name);
 }
 tabs.forEach(function(b){b.addEventListener("click",function(){showTab(b.dataset.tab)})});
@@ -1194,9 +1405,9 @@ G();applyJokers();
 $("openChests").addEventListener("click",function(){openChests()});
 $("deckAll").addEventListener("click",function(){S.x={};persist();renderDash()});
 $("deckNone").addEventListener("click",function(){var x={};THEMES.forEach(function(t){x[t.id]=1});S.x=x;persist();renderDash()});
-renderExams();renderDash();renderFicheChips();renderFiche();renderCas();renderArticles();
+renderExams();renderDash();renderFicheChips();renderFiche();renderCas();renderQL();renderArticles();
 $("method").innerHTML=METHOD_HTML;
-var t0=lsGet("dc_cm3_tab");showTab(["today","fiches","articles","cas","method"].indexOf(t0)>=0?t0:"today");
+var t0=lsGet("dc_cm3_tab");showTab(["today","fiches","articles","cas","ql","method"].indexOf(t0)>=0?t0:"today");
 
 /* ---------- transfert ---------- */
 function encodeState(){return btoa(unescape(encodeURIComponent(JSON.stringify(S))))}
@@ -1214,7 +1425,8 @@ function mergeState(o){
   if(o.g&&typeof o.g==="object"){
     var g=G(),h=o.g;
     ["xp","jk","best","comboMax","rescued","reviews","written"].forEach(function(k){if(typeof h[k]==="number"&&h[k]>g[k])g[k]=h[k]});
-    ["days","fz","cas","badges","coll"].forEach(function(k){var src=h[k]||{};for(var d in src){if(!g[k][d])g[k][d]=src[d]}});
+    ["days","fz","cas","badges","coll","qp","ql"].forEach(function(k){var src=h[k]||{};for(var d in src){if(!g[k][d])g[k][d]=src[d]}});
+    (function(){var src=h.qg||{};for(var d in src){if(typeof src[d]==="number"&&src[d]>(g.qg[d]||0))g.qg[d]=src[d]}})();
     ["boost","pity","opened"].forEach(function(k){if(typeof h[k]==="number"&&h[k]>g[k])g[k]=h[k]});
     if(Array.isArray(h.chests)&&h.chests.length>g.chests.length)g.chests=h.chests.slice(0,30);
     ["hist","xpd"].forEach(function(k){var src=h[k]||{};for(var d in src){if((src[d]||0)>(g[k][d]||0))g[k][d]=src[d]}});

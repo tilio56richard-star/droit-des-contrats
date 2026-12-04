@@ -9,7 +9,9 @@ Site de révision du cours de droit des contrats (Magistère Finance, Paris 1, C
 - **Répétition espacée** : 216 cartes (notions, articles, arrêts, distinctions, applications), avec un planning calé sur la date du partiel.
 - **Fiches** par thème, avec les pièges à l'examen.
 - **Articles** à réciter, avec un score en pourcentage des mots retrouvés.
-- **Cas pratiques corrigés** (majeure, mineure, conclusion), dont 4 de niveau L3 type partiel, avec un chronomètre de 45 minutes, et des plans de questions de cours.
+- **Cas pratiques corrigés** (majeure, mineure, conclusion), dont 4 de niveau L3 type partiel, avec un chronomètre réglé sur le temps du partiel.
+- **Questions longues** : le partiel comporte un cas pratique et une question de cours longue, de réflexion. L'onglet donne la méthode, 9 sujets transversaux (problématique, plan détaillé, introduction rédigée, pistes d'analyse), un tirage au sort, un chronomètre de 15 ou 60 minutes, une grille d'auto-évaluation et des plans express de 10 minutes.
+- **Plan de la dernière semaine** : la page Aujourd'hui indique l'exercice d'examen du jour jusqu'au partiel.
 - **Motivation** : XP, niveaux, série de jours, objectif du jour, jokers, badges, maîtrise par thème. Les XP récompensent l'effort qui fait apprendre (réponse écrite avant de retourner la carte, cartes ratées puis rattrapées, régularité). Ils ne dépendent jamais de la note donnée à une carte : il n'y a aucun intérêt à surnoter.
 - **Coffres aléatoires** : chaque carte peut cacher un coffre (plus de chances si tu écris ta réponse), et finir la session du jour en donne un grand. Ils contiennent des XP, des bonus ×2, des jokers et les 22 grands arrêts du cours à collectionner, du commun au légendaire.
 
@@ -19,4 +21,4 @@ Chaque visiteur a sa propre progression, enregistrée dans son navigateur (rien 
 
 ## Mettre à jour le contenu
 
-Tout le contenu est dans `contenu.js` (thèmes, cartes, cas pratiques, questions de cours, articles). L'application est dans `index.html`. Ajouter une carte ne touche pas à la progression des utilisateurs : elle apparaît simplement comme nouvelle.
+Tout le contenu est dans `contenu.js` (thèmes, cartes, cas pratiques, questions de cours et questions longues, articles, plan de révision). L'application est dans `index.html`. Ajouter une carte ne touche pas à la progression des utilisateurs : elle apparaît simplement comme nouvelle.
