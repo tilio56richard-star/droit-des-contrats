@@ -1361,3 +1361,35 @@ var rows='<tr><td>5 → 8 déc.</td><td>Chaque jour : <b>apprendre</b> deux thè
  +'<tr><td>11 déc.</td><td><b>Partiel</b> (2 h) : un cas pratique et une question longue.</td></tr>';
 METHOD_HTML=METHOD_HTML.replace(/<tr><td>Chaque jour<\/td>[\s\S]*?<tr><td>11 déc\.<\/td>[\s\S]*?<\/tr>/,rows);
 })();
+
+/* ===== Vérification du 5 décembre avec le cours complet (106 pages) : compléments ===== */
+(function(){
+function edit(id,f){CARDS.forEach(function(c){if(c.id===id)f(c)})}
+function th(id,f){THEMES.forEach(function(t){if(t.id===id)f(t)})}
+edit("V07",function(c){c.ex="Exemple du cours : un expéditeur confie un vase de grande valeur à un livreur, sans souscrire l'option « colis fragile » et sans signaler sa valeur. Le livreur casse le vase : il doit réparer, mais pas la valeur exceptionnelle qu'il ne pouvait pas prévoir. Si la valeur avait été indiquée dans le contrat, le dommage aurait été prévisible, donc réparable."});
+edit("V09",function(c){c.a=c.a.replace("Elle est écartée si elle prive de sa substance l'obligation essentielle (1170, Chronopost) ou en cas de faute lourde ou dolosive.","Elle reste soumise aux art. 1170 (elle ne peut pas priver de sa substance l'obligation essentielle : Chronopost) et 1171 (déséquilibre significatif dans un contrat d'adhésion), et elle est écartée en cas de faute lourde ou dolosive.")});
+edit("V10",function(c){c.a+=" Elle a deux objectifs : fixer à l'avance le montant de l'indemnisation, et inciter le débiteur à respecter ses obligations."});
+edit("U02",function(c){c.a+=" Effet : le contrat n'est pas anéanti, son exécution est seulement suspendue ; elle reprend dès que l'autre partie s'exécute."});
+edit("U05",function(c){c.a+=" Autre différence : la nullité est rétroactive, la résolution ne l'est pas forcément (art. 1229)."});
+edit("T10",function(c){c.a=c.a.replace("dont les dimensions sont imposées, on pourra exiger qu'elle soit refaite à la bonne taille.","1 cm peut empêcher son homologation : on pourra exiger qu'elle soit refaite à la bonne taille.")});
+th("O",function(t){t.ess=t.ess.replace("il faut aussi être sain d'esprit (414-1)","il faut aussi être sain d'esprit (1129 et 414-1)")});
+th("P",function(t){t.ess+=" La liberté des prix est le principe depuis l'ordonnance du 1er décembre 1986."});
+th("R",function(t){t.pieges.push("Une nullité judiciaire peut être obligatoire (le juge doit la prononcer) ou facultative (il peut ne pas la prononcer, au vu de ses conséquences).")});
+th("S",function(t){t.pieges.push("Le risque peut avoir été accepté par contrat : la clause de hardship met à la charge d'une partie le risque d'un changement de circonstances, ce qui écarte l'art. 1195.")});
+th("V",function(t){
+  t.ess=t.ess.replace("par une clause limitative de responsabilité (un plafond)","par une clause limitative de responsabilité (un plafond, dans les limites des art. 1170 et 1171)");
+  t.pieges=t.pieges.map(function(p){return p.indexOf("Clause limitative : écartée")===0?"Clause limitative : écartée si elle prive de sa substance l'obligation essentielle (1170, Chronopost), si elle crée un déséquilibre significatif dans un contrat d'adhésion (1171) ou en cas de faute lourde ou dolosive.":p});
+});
+})();
+
+k("O11","O","art","Art. 1129","Que pose l'art. 1129, et que doit prouver celui qui invoque l'insanité d'esprit ?","« Conformément à l'article 414-1, il faut être sain d'esprit pour consentir valablement à un contrat. » La personne doit être en état de comprendre la portée de son engagement, sous peine de nullité. Celui qui demande l'annulation doit prouver le trouble mental au moment de l'acte : on regarde les effets concrets sur le discernement au moment de la signature.","Exemples du cours : maladie d'Alzheimer, effets de substances, fatigue extrême.");
+k("P10","P","dist","Distinction","Objet du contrat, objet de l'obligation, objet de la prestation : quelle différence ?","Objet du contrat : les effets de droit qu'il produit, notamment les obligations qu'il fait naître. Objet de l'obligation : la prestation promise par le débiteur (faire, ne pas faire, donner). Objet de la prestation : la chose ou le service sur lequel elle porte. C'est l'objet de la prestation qui doit être déterminé ou déterminable (1163).","Exemple du cours, la vente d'un ordinateur : objet du contrat = les obligations nées de la vente ; objet des obligations = livrer, payer ; objet des prestations = l'ordinateur et la somme d'argent.");
+k("P11","P","def","Prix","Le prix doit-il être déterminé ou déterminable depuis la réforme de 2016 ?","La question reste discutée. La liberté des prix est le principe depuis l'ordonnance du 1er décembre 1986, et l'Assemblée plénière a admis en 1995 que l'exigence de détermination ne s'applique pas au prix dans les contrats cadres. La réforme n'a pas tranché la question en général : elle prévoit seulement des règles pour les contrats cadres (1164) et les prestations de service (1165). On peut donc soutenir que le prix échappe à l'art. 1163. L'incertitude est relative : le droit spécial règle souvent la question (vente : prix déterminé et désigné par les parties, 1591), et les art. 1164 et 1165 couvrent les cas les plus fréquents.","Limite de la solution de 1995 : si le contrat ne fixe ni le prix ni la manière de le fixer, les parties peuvent ne jamais s'entendre, et le juge ne peut pas fixer le prix à leur place.");
+k("R13","R","dist","Distinction","Nullité obligatoire et nullité facultative : quelle différence ?","La distinction ne concerne que les nullités prononcées par le juge. Nullité obligatoire : dès que ses conditions sont réunies, le juge doit la prononcer. Nullité facultative : le juge peut la prononcer, sans y être obligé, au regard des conséquences qu'elle aurait.","C'est une règle commune aux nullités absolues et relatives, comme la prescription de 5 ans et la rétroactivité.");
+k("S20","S","def","Clause de hardship","Qu'est-ce qu'une clause de hardship, et quel lien avec l'imprévision ?","Une clause qui met à la charge de l'une des parties le risque d'un changement de circonstances économiques, ou qui organise à l'avance la renégociation. Elle montre que l'art. 1195 est supplétif : la partie qui a accepté d'assumer le risque ne peut pas invoquer l'imprévision (quatrième condition).","Dans un cas pratique d'imprévision, cherche toujours une clause de ce type avant d'appliquer l'art. 1195.");
+ARTICLES.push({n:"1129",t:"Sanité d'esprit",p:2,key:"conformément à l'art. 414-1 · sain d'esprit · consentir valablement",txt:"Conformément à l'article 414-1, il faut être sain d'esprit pour consentir valablement à un contrat."});
+ARTICLES.sort(function(a,b){
+  function key(n){var m=String(n).match(/^(\d+)(?:-(\d+))?/);return m?[Number(m[1]),Number(m[2]||0)]:[0,0]}
+  var ka=key(a.n),kb=key(b.n);
+  return (a.p-b.p)||(ka[0]-kb[0])||(ka[1]-kb[1]);
+});

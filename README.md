@@ -6,7 +6,7 @@ Site de révision du cours de droit des contrats (Magistère Finance, Paris 1, C
 
 ## Ce qu'il contient
 
-- **Répétition espacée** : 264 cartes (notions, articles, arrêts, distinctions, applications), avec un planning calé sur la date du partiel.
+- **Répétition espacée** : 269 cartes (notions, articles, arrêts, distinctions, applications), avec un planning calé sur la date du partiel.
 - **Fiches** par thème, avec les pièges à l'examen.
 - **Articles** à réciter, avec un score en pourcentage des mots retrouvés.
 - **Cas pratiques corrigés** (majeure, mineure, conclusion), dont 5 de niveau L3 type partiel, avec un chronomètre réglé sur le temps du partiel.
