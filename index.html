@@ -238,6 +238,23 @@ li{margin-bottom:5px}
 .qlsteps textarea{min-height:170px;font-family:var(--font-mono);font-size:.86rem;line-height:1.5}
 .qldone{font-size:.85rem}.qldone[aria-pressed="true"]{background:none;color:var(--ok);border-color:var(--ok)}
 .qlpb{border-left:3px solid var(--accent);padding:4px 0 4px 12px;margin:4px 0 12px}
+/* Méthode du cas pratique (retour de copie) */
+.casmethod{display:flex;flex-direction:column;gap:12px}
+.casmethod details>.body{display:flex;flex-direction:column;gap:12px}
+.casmethod details .box{background:var(--sunk);border-color:transparent}
+.corrige .annonce{background:var(--info-soft);border-left:3px solid var(--info);border-radius:0 6px 6px 0;padding:8px 12px}
+.corrige .lecture{font-size:.9rem;color:var(--muted);border:1px dashed var(--line);border-radius:6px;padding:8px 12px}
+.avant{border-left:3px solid var(--warn);padding:4px 0 4px 12px}
+.apres{border-left:3px solid var(--ok);padding:4px 0 4px 12px}
+.checklist{list-style:none;padding-left:0}
+.checklist li{position:relative;padding-left:26px}
+.checklist li::before{content:"☐";position:absolute;left:2px;color:var(--muted)}
+.etapes{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.etape{background:var(--sunk);border-radius:8px;padding:12px 14px;min-width:0}
+.etape h4{margin:0 0 6px;font-family:var(--font-display);font-weight:600;font-size:1rem}
+.etape h4 span{font-family:var(--font-mono);font-size:.7rem;color:var(--muted);margin-left:6px;white-space:nowrap}
+.etape .def{margin:0 0 8px;font-size:.9rem}
+.etape ol{font-size:.9rem}
 .qlpb p{margin:4px 0 0;font-family:var(--font-display);font-size:1.02rem;line-height:1.5}
 .qlpart h3{font-family:var(--font-display);font-size:1.06rem;margin:18px 0 4px}
 .qlchap{font-style:italic;color:var(--muted);margin:0 0 10px}
@@ -256,7 +273,7 @@ li{margin-bottom:5px}
   <header>
     <div class="label">Magistère Finance · L3 · CM de M. Corbi</div>
     <h1>Droit des contrats</h1>
-    <p class="sub">Répétition espacée, fiches et cas pratiques construits sur le diaporama et les notes du cours (de l'introduction aux effets du contrat). Ta progression n'appartient qu'à toi : chacun a ses propres cartes et son propre planning.</p>
+    <p class="sub">Répétition espacée, fiches et cas pratiques construits sur le diaporama et les notes du cours (de l'introduction à l'inexécution du contrat). Ta progression n'appartient qu'à toi : chacun a ses propres cartes et son propre planning.</p>
     <p class="sync" id="contentVersion" style="margin:6px 0 0"></p>
     <div class="exams" id="exams"></div>
   </header>
@@ -1083,7 +1100,7 @@ function renderCas(){
   var intro=el("div");intro.appendChild(el("h2","","Cas pratiques"));
   intro.appendChild(el("p","sub","Au partiel, le cas pratique partage les 2 h avec une question longue : si le barème est équilibré, compte environ 1 h. Rédige chaque cas sur papier, chronomètre lancé, avant d'ouvrir le corrigé. Les cas « Niveau L3 · type partiel » sont les plus proches de l'examen."));
   host.appendChild(intro);
-  var m=el("div","box");m.innerHTML='<h3>La méthode du cours</h3><ol><li><b>Faits pertinents</b>, qualifiés juridiquement, sans recopier l’énoncé.</li><li><b>Question juridique</b>, avec ses sous-hypothèses.</li><li><b>Règle de droit</b> précise et son fondement (article, jurisprudence).</li><li><b>Application aux faits</b>, argumentée : le cheminement compte plus que la solution.</li><li><b>Conclusion</b> qui répond à la question posée.</li></ol><p class="sub" style="margin-top:8px">Écueils : contresens sur les faits, affirmation sans argument, recopiage de décisions du code, absence de conclusion.</p>';
+  var hasCM=typeof CAS_METHOD_HTML==="string";var m=el("div",hasCM?"casmethod":"box");m.innerHTML=hasCM?CAS_METHOD_HTML:'<h3>La méthode du cours</h3><ol><li><b>Faits pertinents</b>, qualifiés juridiquement, sans recopier l’énoncé.</li><li><b>Question juridique</b>, avec ses sous-hypothèses.</li><li><b>Règle de droit</b> précise et son fondement (article, jurisprudence).</li><li><b>Application aux faits</b>, argumentée : le cheminement compte plus que la solution.</li><li><b>Conclusion</b> qui répond à la question posée.</li></ol><p class="sub" style="margin-top:8px">Écueils : contresens sur les faits, affirmation sans argument, recopiage de décisions du code, absence de conclusion.</p>';
   host.appendChild(m);
   var tb=el("div","box");var trow=el("div","row");trow.style.justifyContent="space-between";
   var tl=el("div");tl.appendChild(el("h3","","Chronomètre"));tl.appendChild(el("span","sync","Temps conseillé au partiel si le barème est partagé"));trow.appendChild(tl);
