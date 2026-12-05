@@ -1339,10 +1339,25 @@ var CAS_METHOD_HTML=`
 /* Page Méthode : rappel du retour de copie */
 METHOD_HTML=METHOD_HTML.replace("<li><b>Écris à la main</b>","<li><b>En cas pratique, définis et annonce</b> : chaque notion définie avec son article, chaque raisonnement annoncé (« trois conditions : a, b, c ») puis déroulé condition par condition. C'est la remarque de ton correcteur ; la méthode détaillée est en tête de l'onglet « Cas pratiques ».</li><li><b>Écris à la main</b>");
 
-/* Plan de la dernière semaine : intégrer le nouveau chapitre et la méthode */
-PLAN_PARTIEL.forEach(function(p){
-  if(p.d==="2026-12-05")p.txt="Ta session du jour introduit les nouvelles cartes (tiers, inexécution, méthode). Puis un sujet complet en 1 h chrono ; corrige-toi avec la grille.";
-  if(p.d==="2026-12-06")p.txt="Lis la méthode du cas pratique en tête de l'onglet (retour de ta copie : définir chaque notion, annoncer les étapes). Puis rédige « Les lits de l'hôtel des Remparts » en 1 h et compare ta copie au corrigé modèle. Termine par un sujet long en plan seul (15 min).";
-  if(p.d==="2026-12-08")p.txt="Un autre cas pratique L3 en 1 h. Avant de rendre, passe la liste « Relis-toi avant de rendre ». Puis deux sujets en plan seul (15 min chacun).";
-  if(p.d==="2026-12-10")p.txt="Pas de matière nouvelle. Session du jour, puis réécris de mémoire la problématique et le plan de chaque sujet (2 min chacun), relis les introductions rédigées et les 19 fiches « étapes à annoncer ». Dors normalement.";
-});
+/* ===== Plan révisé du 5 décembre : réviser E à N, apprendre O à V ===== */
+/* learn : thèmes à apprendre (leurs nouvelles cartes passent en premier dans la session du jour) ; rev : thèmes à réviser ; cas / ql : exercice proposé */
+PLAN_PARTIEL=[
+ {d:"2026-12-05",type:"qlplan",ql:"consentement",learn:["O","P"],rev:["E","F"],txt:"Apprendre O et P : lis leurs fiches, puis fais ta session du jour. Réviser E et F : relis les pièges de leurs fiches, puis entraîne-toi sur leurs cartes. Exercice : un sujet long en plan seul (15 min)."},
+ {d:"2026-12-06",type:"cas",cas:"aulnes",learn:["Q","R"],rev:["G","H","J"],txt:"Apprendre Q et R. Réviser G, H et J. Exercice : un cas L3 en 1 h sur ce que tu viens d'apprendre (capacité, licéité, nullité), en définissant et en annonçant chaque étape."},
+ {d:"2026-12-07",type:"qlfull",ql:"juste",learn:["S","T"],rev:["K","L"],txt:"Apprendre S et T. Réviser K et L. Exercice : un sujet long complet en 1 h, corrigé avec la grille."},
+ {d:"2026-12-08",type:"cas",cas:"remparts",learn:["U","V"],rev:["M","N"],txt:"Apprendre U et V : tout le cours est vu. Réviser M et N. Exercice : le cas « Les lits de l'hôtel des Remparts » en 1 h, puis compare avec le corrigé modèle et passe la liste « Relis-toi avant de rendre »."},
+ {d:"2026-12-09",type:"blanc",cas:"lumen",rev:["E","F","G","H","J","K","L","M","N"],txt:"Partiel blanc de 2 h : un cas L3 et un sujet tiré au hasard. Le soir, corrige les deux, puis relis les pièges des fiches E à N."},
+ {d:"2026-12-10",type:"veille",rev:["O","P","Q","R","S","T","U","V"],txt:"Pas de matière nouvelle. Session du jour, puis relis les pièges des fiches O à V et les 19 fiches « étapes à annoncer » (onglet Cas pratiques). Réécris de mémoire la problématique et le plan de chaque sujet long (2 min chacun). Dors normalement."},
+ {d:"2026-12-11",type:"jour",txt:"Partiel. Lis les deux sujets, regarde le barème et fixe ton heure de bascule avant d'écrire. Au cas pratique : définis, annonce, déroule."}
+];
+(function(){
+var rows='<tr><td>5 → 8 déc.</td><td>Chaque jour : <b>apprendre</b> deux thèmes (fiches, puis session du jour), <b>réviser</b> deux ou trois thèmes (pièges des fiches et entraînement), puis un exercice d\'examen. La page Aujourd\'hui donne les thèmes et l\'exercice du jour.</td></tr>'
+ +'<tr><td>5 déc.</td><td>Apprendre O et P · réviser E et F · un sujet long en plan seul (15 min).</td></tr>'
+ +'<tr><td>6 déc.</td><td>Apprendre Q et R · réviser G, H et J · un cas L3 en 1 h.</td></tr>'
+ +'<tr><td>7 déc.</td><td>Apprendre S et T · réviser K et L · un sujet long complet en 1 h.</td></tr>'
+ +'<tr><td>8 déc.</td><td>Apprendre U et V · réviser M et N · le cas des Remparts en 1 h.</td></tr>'
+ +'<tr><td>9 déc.</td><td><b>Partiel blanc</b> de 2 h, puis relecture des pièges E à N.</td></tr>'
+ +'<tr><td>10 déc.</td><td>Pas de matière nouvelle : pièges O à V, fiches « étapes à annoncer », plans des sujets longs. Dors normalement.</td></tr>'
+ +'<tr><td>11 déc.</td><td><b>Partiel</b> (2 h) : un cas pratique et une question longue.</td></tr>';
+METHOD_HTML=METHOD_HTML.replace(/<tr><td>Chaque jour<\/td>[\s\S]*?<tr><td>11 déc\.<\/td>[\s\S]*?<\/tr>/,rows);
+})();

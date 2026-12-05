@@ -229,6 +229,9 @@ li{margin-bottom:5px}
 /* Questions longues */
 .partiel{border-left:4px solid var(--accent)}
 .partiel .row .btn{white-space:normal;text-align:left}
+.planth{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
+.planth .label{margin-right:4px}
+.planth .btn{white-space:normal;text-align:left}
 .ql-alert{border-left:4px solid var(--accent)}
 .qlmethod .body>.method,.qlmethod .body>.box{margin-top:12px}
 .qlbar{margin-top:10px}.qlbar i{display:block;height:100%;background:var(--ok);border-radius:3px}
@@ -714,12 +717,27 @@ function excl(){if(!S.x||typeof S.x!=="object")S.x={};return S.x}
 function inDeck(c){return !excl()[c.t]}
 function deckCards(){return CARDS.filter(inDeck)}
 function dueIds(t){return CARDS.filter(function(c){var s=S.c[c.id];return inDeck(c)&&s&&s.due<=t}).map(function(c){return c.id})}
-function unseenIds(){return CARDS.filter(function(c){return inDeck(c)&&!S.c[c.id]}).map(function(c){return c.id})}
+function planToday(){if(typeof PLAN_PARTIEL==="undefined")return null;var t=today(),it=null;PLAN_PARTIEL.forEach(function(p){if(dayFromISO(p.d)===t)it=p});return it}
+/* ordre des thèmes à apprendre : ceux du jour d'abord, puis ceux des autres jours du plan */
+function learnOrder(){
+  if(typeof PLAN_PARTIEL==="undefined")return [];
+  var p=planToday(),L=(p&&p.learn)?p.learn.slice():[];
+  PLAN_PARTIEL.forEach(function(x){(x.learn||[]).forEach(function(t){if(L.indexOf(t)<0)L.push(t)})});
+  return L;
+}
+function unseenIds(){
+  var arr=CARDS.filter(function(c){return inDeck(c)&&!S.c[c.id]});
+  var L=learnOrder();
+  if(L.length){arr=arr.map(function(c,i){var k=L.indexOf(c.t);return {c:c,i:i,k:k<0?L.length:k}}).sort(function(a,b){return a.k-b.k||a.i-b.i}).map(function(x){return x.c})}
+  return arr.map(function(c){return c.id});
+}
 function newQuota(t){
   var remaining=unseenIds().length;if(!remaining)return 0;
   var ex=nextExam(t);var target=ex?ex.day-5:t+7;
   var days=Math.max(1,target-t+1);
   var base=Math.min(20,Math.max(8,Math.ceil(remaining/days)));
+  var pt=planToday();
+  if(pt&&pt.learn&&pt.learn.length){var lu=CARDS.filter(function(c){return inDeck(c)&&!S.c[c.id]&&pt.learn.indexOf(c.t)>=0}).length;base=Math.max(base,Math.min(30,lu))}
   var done=(S.nd.d===t)?S.nd.n:0;
   var extra=(S.ex.d===t)?S.ex.n:0;
   return Math.max(0,Math.min(remaining,base+extra-done));
@@ -872,7 +890,7 @@ function startSrs(){
   mode="srs";begin("Session du jour");
 }
 function startFree(themeId){
-  var ids=CARDS.filter(function(c){return themeId==="all"||c.t===themeId}).map(function(c){return c.id});
+  var ids=CARDS.filter(function(c){return themeId==="all"||(Array.isArray(themeId)?themeId.indexOf(c.t)>=0:c.t===themeId)}).map(function(c){return c.id});
   Q=shuffle(ids).map(function(id){return {id:id,isNew:false}});
   mode="free";begin("Entraînement libre · le planning n'est pas modifié");
 }
@@ -1159,6 +1177,8 @@ function openDetails(id){
 }
 function openQL(id){showTab("ql");openDetails("ql-"+id)}
 function openCas(id){showTab("cas");openDetails("cas-"+id)}
+function casById(id){for(var i=0;i<CAS.length;i++){if(CAS[i].id===id)return CAS[i]}return null}
+function openFiche(id){if(!themeById[id])return;ficheTheme=id;lsSet("dc_cm3_fiche",id);renderFicheChips();renderFiche();showTab("fiches");window.scrollTo(0,0)}
 function setQTimer(min){clearInterval(qtimer.id);qtimer.id=null;qtimer.total=min*60;qtimer.left=min*60;var v=$("qval");if(v)v.textContent=fmt(qtimer.left);var g=$("qgo");if(g)g.textContent="Démarrer"}
 
 function renderQL(){
@@ -1306,19 +1326,31 @@ function renderPartiel(){
   head.appendChild(el("span","label","1 cas pratique + 1 question longue"));
   b.appendChild(head);
   b.appendChild(el("p","sub",item?"Aujourd'hui : "+item.txt:"Fais ta session du jour, puis un exercice d'examen : un cas pratique ou une question longue."));
+  function themeRow(label,ids,train){
+    if(!ids||!ids.length)return;
+    var r=el("div","planth");r.appendChild(el("span","label",label));
+    ids.forEach(function(id){var th=themeById[id];if(!th)return;var ch=el("button","chip",id+" · "+th.name);ch.type="button";ch.title="Ouvrir la fiche";ch.addEventListener("click",function(){openFiche(id)});r.appendChild(ch)});
+    if(train){var n=CARDS.filter(function(c){return ids.indexOf(c.t)>=0}).length;var tb=el("button","btn","S'entraîner sur ces thèmes ("+n+" cartes)");tb.type="button";tb.addEventListener("click",function(){startFree(ids)});r.appendChild(tb)}
+    b.appendChild(r);
+  }
+  if(item){
+    themeRow("Apprendre",item.learn,false);
+    if(item.learn&&item.learn.length)b.appendChild(el("p","sync","Lis d'abord les fiches, puis lance ta session du jour : les nouvelles cartes de ces thèmes passent en premier."));
+    themeRow("Réviser",item.rev,true);
+  }
   var row=el("div","row");var g=G();
   function btn(label,fn,primary){var x=el("button","btn"+(primary?" primary":""),label);x.type="button";x.addEventListener("click",fn);row.appendChild(x)}
   var type=item?item.type:"";
   if(type==="qlplan"||type==="qlfull"||type==="blanc"||!type){
-    var q=qlNext(type==="qlplan"?"plan":"full");
+    var q=(item&&item.ql&&!(G().ql[item.ql])&&qlById(item.ql))||qlNext(type==="qlplan"?"plan":"full");
     if(q)btn((type==="qlplan"?"Plan : « ":"Sujet : « ")+q.q+" »",function(){setQTimer(type==="qlplan"?15:60);openQL(q.id)},true);
     else btn("Tirer un sujet au hasard",function(){showTab("ql");var r=document.querySelector("#ql .qlprog .btn.primary");if(r)r.click()},true);
   }
   if(type==="cas"||type==="blanc"||!type){
-    var c=casNext();
+    var c=(item&&item.cas&&!(G().cas[item.cas])&&casById(item.cas))||casNext();
     if(c)btn("Cas : « "+c.titre+" »",function(){openCas(c.id)},type==="cas");
   }
-  if(type==="cas"){var q2=qlNext("plan");if(q2)btn("Puis le plan : « "+q2.q+" »",function(){setQTimer(15);openQL(q2.id)})}
+  if(type==="cas"&&!(item&&item.learn&&item.learn.length)){var q2=qlNext("plan");if(q2)btn("Puis le plan : « "+q2.q+" »",function(){setQTimer(15);openQL(q2.id)})}
   if(type==="veille"||type==="jour")btn("Revoir les plans des sujets longs",function(){showTab("ql")},true);
   if(row.childNodes.length)b.appendChild(row);
   var nFull=QL.filter(function(q){return g.ql[q.id]}).length;
